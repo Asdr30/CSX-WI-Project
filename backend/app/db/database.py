@@ -1,21 +1,13 @@
-import os
 from collections.abc import Generator
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-# Later, we will move this into config.py.
-# Example:
-# postgresql+psycopg://postgres:your_password@localhost:5432/lead_triage_db
-DATABASE_URL = os.getenv("DATABASE_URL")
+from app.config import settings
 
-if not DATABASE_URL:
-    raise ValueError(
-        "DATABASE_URL is not set. Add it to your backend/.env file."
-    )
 
 engine = create_engine(
-    DATABASE_URL,
+    settings.database_url,
     pool_pre_ping=True,
 )
 
@@ -27,10 +19,8 @@ SessionLocal = sessionmaker(
 
 
 def get_db() -> Generator[Session, None, None]:
-    """
-    Provides one database session per API request.
-    FastAPI closes it automatically after the request completes.
-    """
+    """Provide one PostgreSQL session per API request."""
+
     db = SessionLocal()
 
     try:
