@@ -1,6 +1,6 @@
 "use client";
 import { ChangeEvent, FormEvent, useState } from "react";
-import type { LeadSource } from "@/lib/types";
+import type { CsvUploadResult, LeadSource } from "@/lib/types";
 const samples: Array<{ label: string; source: LeadSource; text: string }> = [
   {
     label: "Qualified sales lead example",
@@ -20,14 +20,15 @@ const samples: Array<{ label: string; source: LeadSource; text: string }> = [
 ];
 type Props = {
   onIngest: (source: LeadSource, rawText: string) => Promise<void>;
-  onCsvUpload: (file: File) => Promise<void>;
+  onCsvUpload: (file: File) => Promise<CsvUploadResult>;
   onError: (message: string) => void;
 };
 export function LeadIntakeForm({ onIngest, onCsvUpload, onError }: Props) {
   const [source, setSource] = useState<LeadSource>("email"),
     [rawText, setRawText] = useState(""),
     [submitting, setSubmitting] = useState(false),
-    [uploading, setUploading] = useState(false);
+    [uploading, setUploading] = useState(false),
+    [csvResult, setCsvResult] = useState<CsvUploadResult | null>(null);
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!rawText.trim()) return;
@@ -45,8 +46,9 @@ export function LeadIntakeForm({ onIngest, onCsvUpload, onError }: Props) {
     const file = e.target.files?.[0];
     if (!file) return;
     setUploading(true);
+    setCsvResult(null);
     try {
-      await onCsvUpload(file);
+      setCsvResult(await onCsvUpload(file));
     } catch (e) {
       onError(e instanceof Error ? e.message : "CSV upload failed.");
     } finally {
@@ -117,6 +119,31 @@ export function LeadIntakeForm({ onIngest, onCsvUpload, onError }: Props) {
           <input type="file" accept=".csv,text/csv" onChange={upload} />
         </label>
       </div>
+      {csvResult && (
+        <div className="csv-result" role="status">
+          <div className="csv-result-summary">
+            <strong>Batch complete</strong>
+            <span>{csvResult.total_rows} total</span>
+            <span>{csvResult.succeeded} processed</span>
+            <span>{csvResult.failed} failed</span>
+            <span>{csvResult.duplicates} duplicates</span>
+          </div>
+          {csvResult.failed > 0 && (
+            <div className="csv-errors">
+              <strong>Rows needing attention</strong>
+              <ul>
+                {csvResult.rows
+                  .filter((row) => !row.success)
+                  .map((row) => (
+                    <li key={row.row_number}>
+                      Row {row.row_number}: {row.error ?? "Processing failed."}
+                    </li>
+                  ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
     </section>
   );
 }

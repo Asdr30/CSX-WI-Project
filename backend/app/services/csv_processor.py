@@ -28,6 +28,7 @@ class CsvRowResult:
     success: bool
     lead_id: str | None = None
     status: str | None = None
+    is_duplicate: bool = False
     error: str | None = None
 
     def to_dict(self) -> dict:
@@ -138,6 +139,7 @@ async def _process_csv_row(
                 success=True,
                 lead_id=str(response.lead_id),
                 status=response.status.value,
+                is_duplicate=lead.is_duplicate,
             )
 
         except Exception as error:

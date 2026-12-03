@@ -300,6 +300,40 @@ tbody tr {
   color: var(--muted);
   font-size: 0.78rem;
 }
+.csv-result {
+  margin-top: 0.85rem;
+  border: 1px solid #c8e5dd;
+  border-radius: 0.55rem;
+  background: #f2fbf8;
+  padding: 0.8rem;
+}
+.csv-result-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  color: #315c56;
+  font-size: 0.8rem;
+}
+.csv-result-summary strong {
+  color: var(--ink);
+}
+.csv-errors {
+  margin-top: 0.7rem;
+  border-top: 1px solid #c8e5dd;
+  padding-top: 0.65rem;
+  color: #8f2430;
+  font-size: 0.78rem;
+}
+.csv-errors ul {
+  max-height: 8rem;
+  margin: 0.4rem 0 0;
+  overflow-y: auto;
+  padding-left: 1.1rem;
+}
+.csv-errors li + li {
+  margin-top: 0.3rem;
+}
 .settings-card {
   display: flex;
   flex-direction: column;

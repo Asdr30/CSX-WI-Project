@@ -104,6 +104,8 @@ async def process_lead(
     )
 
     if existing_lead:
+        existing_lead.is_duplicate = True
+
         record_audit_event(
             db=db,
             lead_id=existing_lead.id,

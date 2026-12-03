@@ -160,6 +160,10 @@ async def upload_csv(
         "total_rows": len(rows),
         "succeeded": sum(row["success"] for row in rows),
         "failed": sum(not row["success"] for row in rows),
+        "duplicates": sum(
+            row["success"] and row["is_duplicate"]
+            for row in rows
+        ),
         "rows": rows,
     }
 

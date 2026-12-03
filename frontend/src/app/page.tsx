@@ -7,6 +7,7 @@ import { LeadTable } from "@/components/LeadTable";
 import { WebhookSettings } from "@/components/WebhookSettings";
 import { api } from "@/lib/api";
 import type {
+  CsvUploadResult,
   IngestResponse,
   LeadDetail,
   LeadListItem,
@@ -64,12 +65,13 @@ export default function Home() {
     await loadLeads();
     await openLead(result.lead_id);
   }
-  async function handleCsvUpload(file: File) {
+  async function handleCsvUpload(file: File): Promise<CsvUploadResult> {
     const result = await api.uploadCsv(file);
     setNotice(
-      `CSV complete: ${result.succeeded} succeeded, ${result.failed} failed.`,
+      `CSV complete: ${result.succeeded} succeeded, ${result.failed} failed, ${result.duplicates} duplicates.`,
     );
     await loadLeads();
+    return result;
   }
   async function handleReview(action: "approve" | "reject" | "retry-webhook") {
     if (!selectedLead) return;
