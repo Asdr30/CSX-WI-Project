@@ -198,7 +198,6 @@ select:focus {
 .button,
 .sample-button,
 .filters button,
-.export-link,
 .icon-button,
 tbody tr {
   transition:
@@ -309,20 +308,6 @@ tbody tr {
 .settings-card .button {
   margin-top: 1rem;
 }
-.export-link {
-  margin-top: auto;
-  padding-top: 1.2rem;
-  color: var(--teal);
-  font-size: 0.82rem;
-  font-weight: 800;
-  text-decoration: none;
-}
-.export-link:hover {
-  color: #075f59;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
 .leads-section {
   margin-top: 1rem;
 }
@@ -529,9 +514,6 @@ select:focus-visible {
   .leads-header {
     flex-direction: column;
     align-items: flex-start;
-  }
-  .settings-card .export-link {
-    margin-top: 1rem;
   }
   .leads-actions {
     width: 100%;
