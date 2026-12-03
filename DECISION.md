@@ -24,7 +24,7 @@
 │   │   ├── db/
 │   │   │   ├── __init__.py
 │   │   │   ├── database.py
-│   │   │   └── base.py
+│   │   │   └── base.py 
 │   │   │
 │   │   ├── models/
 │   │   │   ├── __init__.py
@@ -65,3 +65,20 @@
 │       ├── test_routing.py
 │       ├── test_ingest.py
 │       └── test_enrichment.py
+
+
+
+api has been made 
+GET   /api/health
+POST  /api/ingest
+POST  /api/leads
+POST  /api/leads/bulk
+GET   /api/leads
+GET   /api/leads/{lead_id}
+PATCH /api/leads/{lead_id}
+POST  /api/leads/{lead_id}/approve
+POST  /api/leads/{lead_id}/reject
+POST  /api/leads/{lead_id}/retry-webhook
+GET   /api/leads/export.csv
+GET   /api/settings/webhook
+PUT   /api/settings/webhook
