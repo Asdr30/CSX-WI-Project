@@ -4,7 +4,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from app.api import health, ingest
+from app.api import health, ingest, leads, settings
 
 
 app = FastAPI(
@@ -30,11 +30,6 @@ async def validation_error_handler(
     request: Request,
     error: RequestValidationError,
 ) -> JSONResponse:
-    """
-    The assignment requires invalid webhook payloads to return HTTP 400,
-    rather than FastAPI's default 422.
-    """
-
     return JSONResponse(
         status_code=400,
         content={
@@ -46,3 +41,5 @@ async def validation_error_handler(
 
 app.include_router(health.router, prefix="/api")
 app.include_router(ingest.router, prefix="/api")
+app.include_router(leads.router, prefix="/api/leads")
+app.include_router(settings.router, prefix="/api/settings")

@@ -1,19 +1,17 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import ClassVar
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.models.lead import LeadIntent, LeadStatus, UrgencyLevel
+from app.models.webhook_delivery import WebhookDeliveryStatus
 from app.schemas.enrichment import EnrichmentResult
 
 
 class ExtractedLead(BaseModel):
-    """
-    The validated structured data returned by Gemini Flash.
-    """
-
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     nullable_fields: ClassVar[set[str]] = {
@@ -34,12 +32,7 @@ class ExtractedLead(BaseModel):
 
     budget: str | None = Field(default=None, max_length=255)
     summary: str = Field(min_length=1, max_length=2000)
-
-    confidence_score: float = Field(
-        ge=0.0,
-        le=1.0,
-    )
-
+    confidence_score: float = Field(ge=0.0, le=1.0)
     missing_fields: list[str] = Field(default_factory=list)
 
     @field_validator(
@@ -89,30 +82,44 @@ class ExtractedLead(BaseModel):
         return self
 
 
-class LeadListItem(BaseModel):
-    """A compact lead representation for the dashboard table."""
-
+class AuditEventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
+    event_type: str
+    message: str
+    event_data: dict
+    created_at: datetime
+
+
+class WebhookDeliveryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    destination_url: str
+    trigger: str
+    delivery_status: WebhookDeliveryStatus
+    response_status_code: int | None
+    response_body: str | None
+    error_message: str | None
+    created_at: datetime
+
+
+class LeadListItem(BaseModel):
+    id: UUID
     source: str
     status: LeadStatus
-
     contact_name: str | None
     email: str | None
     company_name: str | None
     intent: LeadIntent
     urgency: UrgencyLevel
-
     confidence_score: float
     is_duplicate: bool
-
-    created_at: str
+    created_at: datetime
 
 
 class LeadDetailResponse(BaseModel):
-    """The complete lead representation for the detail/audit panel."""
-
     id: UUID
     source: str
     external_id: str | None
@@ -126,15 +133,16 @@ class LeadDetailResponse(BaseModel):
     is_duplicate: bool
     processing_error: str | None
 
-    created_at: str
-    updated_at: str
+    created_at: datetime
+    updated_at: datetime
+
+    events: list[AuditEventResponse] = Field(default_factory=list)
+    webhook_deliveries: list[WebhookDeliveryResponse] = Field(
+        default_factory=list
+    )
 
 
 class LeadUpdateRequest(BaseModel):
-    """
-    Fields a human reviewer is allowed to edit before approval or rejection.
-    """
-
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
 
     contact_name: str | None = Field(default=None, max_length=255)
@@ -148,7 +156,6 @@ class LeadUpdateRequest(BaseModel):
     budget: str | None = Field(default=None, max_length=255)
     summary: str | None = Field(default=None, min_length=1, max_length=2000)
     confidence_score: float | None = Field(default=None, ge=0.0, le=1.0)
-
     missing_fields: list[str] | None = None
 
 
